@@ -1,0 +1,55 @@
+generator client {
+provider = "prisma-client-js"
+}
+
+
+datasource db {
+provider = "postgresql"
+url = env("DATABASE_URL")
+}
+
+
+model Tenant {
+id String @id @default(uuid())
+name String
+slug String @unique
+plan Plan @default(FREE)
+users User[]
+notes Note[]
+createdAt DateTime @default(now())
+}
+
+
+model User {
+id String @id @default(uuid())
+email String @unique
+password String
+role Role @default(MEMBER)
+tenant Tenant @relation(fields: [tenantId], references: [id])
+tenantId String
+}
+
+
+model Note {
+id String @id @default(uuid())
+title String
+content String?
+tenant Tenant @relation(fields: [tenantId], references: [id])
+tenantId String
+author User? @relation(fields: [userId], references: [id])
+userId String?
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+}
+
+
+enum Role {
+ADMIN
+MEMBER
+}
+
+
+enum Plan {
+FREE
+PRO
+}
